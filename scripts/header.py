@@ -12,7 +12,7 @@ SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
 
 ROLE = ('Forward Deployed Engineer', 'Lyra')
-SUB = 'Co-founder of PaperSetter  ·  First-Class Honours @ ANU'
+SUB = 'Co-founder of PaperSetter'
 TAGLINE = 'I make software fast, and sometimes 3D.'
 
 
@@ -181,7 +181,6 @@ def header():
 ICONS = {
     'web': '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     'linkedin': '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
-    'papersetter': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     'email': '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 }
 
@@ -200,6 +199,6 @@ def pill(key, label):
 
 if __name__ == '__main__':
     header()
-    for key, label in (('web', 'chethin.me'), ('papersetter', 'PaperSetter'), ('linkedin', 'LinkedIn'), ('email', 'Email')):
+    for key, label in (('web', 'chethin.dev'), ('linkedin', 'LinkedIn'), ('email', 'Email')):
         pill(key, label)
     print('wrote assets/header.svg and link pills')
