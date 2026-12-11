@@ -11,8 +11,6 @@ ASSETS = os.path.join(ROOT, 'assets')
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'
 
-ROLE = ('Forward Deployed Engineer', 'Lyra')
-SUB = 'Co-founder of PaperSetter'
 TAGLINE = 'I make software fast, and sometimes 3D.'
 
 
@@ -142,33 +140,24 @@ def header():
 
     # without animation support the clips stay wide open and everything simply shows
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
-         '<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}.pulse{animation:pulse 2.4s ease-in-out infinite}'
-         '@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.cursor{animation:blink 1s step-end infinite}</style>',
+         '<style>@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.cursor{animation:blink 1s step-end infinite}</style>',
          '<defs><clipPath id="card"><rect width="720" height="196" rx="10"/></clipPath>'
-         f'<clipPath id="named"><rect x="40" y="30" height="56" width="{NAME_W}">{steps("width", name_w, 0)}</rect></clipPath>'
-         f'<clipPath id="typed"><rect x="40" y="148" height="20" width="{full:.1f}">'
+         f'<clipPath id="named"><rect x="40" y="50" height="56" width="{NAME_W}">{steps("width", name_w, 0)}</rect></clipPath>'
+         f'<clipPath id="typed"><rect x="40" y="118" height="20" width="{full:.1f}">'
          f'{steps("width", [(tag_start, len(prompt) * cw)] + tag_w, 0)}</rect></clipPath></defs>',
          '<g clip-path="url(#card)">',
          '<rect width="100%" height="100%" fill="#0d1117"/>']
 
     # name with a bar cursor that hands over to the tagline's block cursor
-    o.append(f'<image clip-path="url(#named)" x="40" y="36" width="{NAME_W}" height="{NAME_W * 140 / 1268:.1f}" href="data:image/png;base64,{name}"/>')
+    o.append(f'<image clip-path="url(#named)" x="40" y="56" width="{NAME_W}" height="{NAME_W * 140 / 1268:.1f}" href="data:image/png;base64,{name}"/>')
     o.append(f'<g opacity="0"><animate attributeName="opacity" values="1;0;0" keyTimes="0;{tag_start / LOOP:.4f};1" calcMode="discrete" {rep}/>'
-             f'<rect class="cursor" y="36" width="2.5" height="42" fill="#e6edf3">'
+             f'<rect class="cursor" y="56" width="2.5" height="42" fill="#e6edf3">'
              f'{steps("x", [(t, 40 + v + 5) for t, v in name_w], 40)}</rect></g>')
-    o.append('<circle cx="45" cy="108" r="4" fill="none" stroke="#39d353">'
-             '<animate attributeName="r" values="4;10" dur="2.4s" repeatCount="indefinite"/>'
-             '<animate attributeName="opacity" values=".6;0" dur="2.4s" repeatCount="indefinite"/></circle>'
-             '<circle class="pulse" cx="45" cy="108" r="3.5" fill="#39d353"/>')
-    o.append(f'<text x="58" y="113" fill="#e6edf3" font-family="{SANS}" font-size="16" font-weight="500">{ROLE[0]} '
-             f'<tspan fill="#7d8590" font-weight="400">@</tspan> <tspan fill="#39d353" font-weight="600">{ROLE[1]}</tspan></text>')
-    o.append(f'<text x="40" y="137" fill="#9198a1" font-family="{SANS}" font-size="13" xml:space="preserve">{SUB}</text>')
-
-    o.append(f'<g clip-path="url(#typed)"><text x="40" y="162" fill="#c9d1d9" font-family="{MONO}" font-size="12" '
+    o.append(f'<g clip-path="url(#typed)"><text x="40" y="132" fill="#c9d1d9" font-family="{MONO}" font-size="12" '
              f'textLength="{full:.1f}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">'
              f'<tspan fill="#484f58">{prompt.replace(">", "&gt;")}</tspan>{TAGLINE}</text></g>')
     o.append(f'<g><animate attributeName="opacity" values="0;1;0" keyTimes="0;{tag_start / LOOP:.4f};{wipe / LOOP:.4f}" calcMode="discrete" {rep}/>'
-             f'<rect class="cursor" x="{40 + full:.1f}" y="152" width="7" height="13" fill="#c9d1d9" opacity=".8">'
+             f'<rect class="cursor" x="{40 + full:.1f}" y="122" width="7" height="13" fill="#c9d1d9" opacity=".8">'
              f'{steps("x", [(t, 40 + v) for t, v in [(tag_start, len(prompt) * cw)] + tag_w], 40)}</rect></g>')
 
     o.append(keyboard(486, 44, presses(name_keys + tag_keys)))
