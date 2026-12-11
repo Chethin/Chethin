@@ -17,7 +17,7 @@ import re
 import urllib.request
 from zoneinfo import ZoneInfo
 
-CYCLE = 20
+CYCLE = 60  # seconds for one full day and night
 C = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
 BG = '#0d1117'
 EX, EY = (10.6, 4.0), (-9.0, 6.6)
@@ -134,7 +134,9 @@ def css():
     out.append('@keyframes win{0%,37%{fill:#c9d1d9;fill-opacity:.13}44%,86%{fill:#ffd866;fill-opacity:.95}93%,100%{fill:#c9d1d9;fill-opacity:.13}}')
     out += [f'.w{i}{{animation:win {CYCLE}s infinite;animation-delay:{i * .35:.2f}s}}' for i in range(6)]
     out.append('@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}.blink{animation:blink 1.4s infinite}')
-    out.append('@keyframes shoot{0%,58%{opacity:0;transform:translate(0,0)}59.5%{opacity:1}63%,100%{opacity:0;transform:translate(150px,52px)}}'
+    s0 = 58  # the shooting star takes the same second or so however long the cycle is
+    out.append(f'@keyframes shoot{{0%,{s0}%{{opacity:0;transform:translate(0,0)}}{s0 + 30 / CYCLE:.2f}%{{opacity:1}}'
+               f'{s0 + 100 / CYCLE:.2f}%,100%{{opacity:0;transform:translate(150px,52px)}}}}'
                f'.shoot{{opacity:0;animation:shoot {CYCLE}s infinite}}')
     # sunset and sunrise each get their own sky, crossfaded over the day and night ones
     out.append('@keyframes dusk{0%,27%{opacity:0}39%{opacity:1}48%,100%{opacity:0}}'
