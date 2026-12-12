@@ -15,12 +15,9 @@ ROLE = ('Forward Deployed Engineer', 'Lyra')
 TAGLINE = 'I make software fast, and sometimes 3D.'
 
 
-NAME = 'Chethin Weerakkody'
-# where each letter of the name ends in name.png (1268px wide), so it can be revealed a letter at a time
-NAME_ENDS = (90, 164, 239, 285, 358, 379, 472, 617, 693, 769, 827, 901, 972, 1043, 1117, 1191, 1268)
 NAME_W = 392  # drawn width of the name
-WPM = 120  # average typing speed, at the usual five characters to a word
-LOOP = 32  # seconds before it all gets typed again
+WPM = 100  # average typing speed, at the usual five characters to a word
+LOOP = 32  # seconds before the tagline gets typed again
 
 # ZSA Voyager, Colemak-DH. Left half reads outer column to inner, right half inner to outer.
 LEFT = ('·12345', '·qwfpb', '·arstg', '⇧zxcdv')
@@ -122,39 +119,30 @@ def header():
     rng = random.Random(4)
     cw = 7.25  # monospace advance at 12px
     prompt = '> '
-    name_keys = typing(NAME, .7, rng)
-    tag_keys = typing(TAGLINE, name_keys[-1][0] + 1.1, rng)
+    tag_keys = typing(TAGLINE, 1.2, rng)
     wipe = LOOP - .5  # everything clears just before the loop restarts
     rep = f'dur="{LOOP}s" repeatCount="indefinite"'
 
     def steps(attr, pairs, first):
         """A stepped animation: `first` until the first time, then each value from its time on."""
-        return (f'<animate attributeName="{attr}" values="{first};{";".join(f"{v:.1f}" for _, v in pairs)};{first}" '
+        return (f'<animate attributeName="{attr}" values="{first:.1f};{";".join(f"{v:.1f}" for _, v in pairs)};{first:.1f}" '
                 f'keyTimes="0;{";".join(f"{t / LOOP:.4f}" for t, _ in pairs)};{wipe / LOOP:.4f}" calcMode="discrete" {rep}/>')
 
-    # the name is revealed up to the end of each letter as its key goes down
-    scale, ends = NAME_W / 1268, iter(NAME_ENDS)
-    name_w = [(t, NAME_W if ch == NAME[-1] else next(ends) * scale) for t, ch in name_keys if ch != ' ']
     tag_w = [(t, (len(prompt) + i + 1) * cw) for i, (t, _) in enumerate(tag_keys)]
-    tag_start = tag_keys[0][0] - .5
+    start = len(prompt) * cw  # the prompt waits with the cursor after it
     full = (len(prompt) + len(TAGLINE)) * cw
 
-    # without animation support the clips stay wide open and everything simply shows
+    # without animation support the clip stays wide open and the tagline simply shows
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
          '<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}.pulse{animation:pulse 2.4s ease-in-out infinite}'
          '@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.cursor{animation:blink 1s step-end infinite}</style>',
          '<defs><clipPath id="card"><rect width="720" height="196" rx="10"/></clipPath>'
-         f'<clipPath id="named"><rect x="40" y="36" height="56" width="{NAME_W}">{steps("width", name_w, 0)}</rect></clipPath>'
          f'<clipPath id="typed"><rect x="40" y="134" height="20" width="{full:.1f}">'
-         f'{steps("width", [(tag_start, len(prompt) * cw)] + tag_w, 0)}</rect></clipPath></defs>',
+         f'{steps("width", tag_w, start)}</rect></clipPath></defs>',
          '<g clip-path="url(#card)">',
          '<rect width="100%" height="100%" fill="#0d1117"/>']
 
-    # name with a bar cursor that hands over to the tagline's block cursor
-    o.append(f'<image clip-path="url(#named)" x="40" y="42" width="{NAME_W}" height="{NAME_W * 140 / 1268:.1f}" href="data:image/png;base64,{name}"/>')
-    o.append(f'<g opacity="0"><animate attributeName="opacity" values="1;0;0" keyTimes="0;{tag_start / LOOP:.4f};1" calcMode="discrete" {rep}/>'
-             f'<rect class="cursor" y="42" width="2.5" height="42" fill="#e6edf3">'
-             f'{steps("x", [(t, 40 + v + 5) for t, v in name_w], 40)}</rect></g>')
+    o.append(f'<image x="40" y="42" width="{NAME_W}" height="{NAME_W * 140 / 1268:.1f}" href="data:image/png;base64,{name}"/>')
     # where I work now, with a live dot
     o.append('<circle cx="45" cy="113" r="4" fill="none" stroke="#39d353">'
              '<animate attributeName="r" values="4;10" dur="2.4s" repeatCount="indefinite"/>'
@@ -166,11 +154,10 @@ def header():
     o.append(f'<g clip-path="url(#typed)"><text x="40" y="148" fill="#c9d1d9" font-family="{MONO}" font-size="12" '
              f'textLength="{full:.1f}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">'
              f'<tspan fill="#484f58">{prompt.replace(">", "&gt;")}</tspan>{TAGLINE}</text></g>')
-    o.append(f'<g><animate attributeName="opacity" values="0;1;0" keyTimes="0;{tag_start / LOOP:.4f};{wipe / LOOP:.4f}" calcMode="discrete" {rep}/>'
-             f'<rect class="cursor" x="{40 + full:.1f}" y="138" width="7" height="13" fill="#c9d1d9" opacity=".8">'
-             f'{steps("x", [(t, 40 + v) for t, v in [(tag_start, len(prompt) * cw)] + tag_w], 40)}</rect></g>')
+    o.append(f'<rect class="cursor" x="{40 + full:.1f}" y="138" width="7" height="13" fill="#c9d1d9" opacity=".8">'
+             f'{steps("x", [(t, 40 + v) for t, v in tag_w], 40 + start)}</rect>')
 
-    o.append(keyboard(486, 44, presses(name_keys + tag_keys)))
+    o.append(keyboard(486, 44, presses(tag_keys)))
 
     o.append('</g></svg>')
     with open(os.path.join(ASSETS, 'header.svg'), 'w') as f:
